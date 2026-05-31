@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNA Sequence Matching System</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f6f9;
+}
+
+header{
+background:#0077cc;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.container{
+width:90%;
+max-width:1000px;
+margin:20px auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h2{
+margin-bottom:10px;
+color:#0077cc;
+}
+
+textarea,input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+padding:12px 20px;
+background:green;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:darkgreen;
+}
+
+.card{
+background:#f9f9f9;
+padding:15px;
+margin-top:15px;
+border-radius:8px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+table,th,td{
+border:1px solid #ccc;
+}
+
+th,td{
+padding:10px;
+text-align:center;
+}
+
+#result{
+font-size:18px;
+margin-top:15px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DNA Sequence Matching System</h1>
+<p>Bioinformatics Project Using HTML, CSS & JavaScript</p>
+</header>
+
+<div class="container">
+
+<h2>Add DNA Record</h2>
+
+<input type="text" id="personName" placeholder="Enter Name">
+
+<textarea id="dnaRecord"
+placeholder="Enter DNA Sequence"></textarea>
+
+<button onclick="addDNA()">
+Add DNA Record
+</button>
+
+<div class="card">
+<h2>Stored DNA Records</h2>
+
+<table id="dnaTable">
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>DNA Sequence</th>
+</tr>
+</table>
+</div>
+
+<div class="card">
+<h2>DNA Matching</h2>
+
+<textarea id="dna1"
+placeholder="DNA Sample 1"></textarea>
+
+<textarea id="dna2"
+placeholder="DNA Sample 2"></textarea>
+
+<button onclick="compareDNA()">
+Compare DNA
+</button>
+
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>Match History</h2>
+<ul id="history"></ul>
+</div>
+
+</div>
+
+<script>
+
+let dnaDatabase=[];
+let id=1;
+
+function validateDNA(sequence){
+return /^[ATGC]+$/i.test(sequence);
+}
+
+function addDNA(){
+
+let name=document.getElementById("personName").value;
+let dna=document.getElementById("dnaRecord").value.toUpperCase();
+
+if(name=="" || dna==""){
+alert("Fill all fields");
+return;
+}
+
+if(!validateDNA(dna)){
+alert("DNA must contain only A,T,G,C");
+return;
+}
+
+dnaDatabase.push({
+id:id,
+name:name,
+dna:dna
+});
+
+let table=document.getElementById("dnaTable");
+
+let row=table.insertRow();
+
+row.insertCell(0).innerHTML=id;
+row.insertCell(1).innerHTML=name;
+row.insertCell(2).innerHTML=dna;
+
+id++;
+
+document.getElementById("personName").value="";
+document.getElementById("dnaRecord").value="";
+}
+
+function compareDNA(){
+
+let dna1=document.getElementById("dna1")
+.value.toUpperCase();
+
+let dna2=document.getElementById("dna2")
+.value.toUpperCase();
+
+if(!validateDNA(dna1) ||
+!validateDNA(dna2)){
+alert("Invalid DNA Sequence");
+return;
+}
+
+if(dna1.length!=dna2.length){
+alert("DNA lengths must be equal");
+return;
+}
+
+let match=0;
+let mismatch=[];
+
+for(let i=0;i<dna1.length;i++){
+
+if(dna1[i]==dna2[i]){
+match++;
+}
+else{
+mismatch.push(i+1);
+}
+}
+
+let percentage=
+(match/dna1.length)*100;
+
+document.getElementById("result")
+.innerHTML=
+
+"Similarity : "
++percentage.toFixed(2)+"%<br><br>"
++"Matching Bases : "+match+"<br><br>"
++"Mismatch Positions : "
++mismatch.join(", ");
+
+saveHistory(percentage);
+}
+
+function saveHistory(score){
+
+let history=document.getElementById("history");
+
+let li=document.createElement("li");
+
+li.innerHTML=
+new Date().toLocaleString()
++" → Similarity : "
++score.toFixed(2)+"%";
+
+history.appendChild(li);
+}
+
+</script>
+
+</body>
+</html>
